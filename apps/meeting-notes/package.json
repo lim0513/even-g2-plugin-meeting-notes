@@ -1,0 +1,23 @@
+{
+  "name": "meeting-notes",
+  "private": true,
+  "version": "0.4.18",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pack": "npm run build && evenhub pack app.json dist",
+    "release": "node ../../scripts/eh.mjs bump meeting-notes && npm run pack",
+    "simulate": "evenhub-simulator http://127.0.0.1:5175",
+    "test": "node test/fake-japanese.mjs && node test/ko-keys.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.131.0",
+    "@evenrealities/even_hub_sdk": "^0.0.16"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^8.3.0"
+  }
+}

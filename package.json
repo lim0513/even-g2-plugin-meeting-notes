@@ -1,0 +1,22 @@
+{
+  "name": "even-g2-plugin-meeting-notes",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Meeting Notes: live captions, translation and recording of meetings on Even Realities G2 smart glasses",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "new": "node scripts/eh.mjs new",
+    "sim": "node scripts/eh.mjs sim",
+    "apps": "node scripts/eh.mjs list",
+    "qr": "node scripts/eh.mjs qr",
+    "test": "npm test -w meeting-notes"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.2.0",
+    "@evenrealities/evenhub-simulator": "^0.9.5"
+  },
+  "license": "MIT"
+}

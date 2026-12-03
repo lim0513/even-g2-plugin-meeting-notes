@@ -1,0 +1,18 @@
+Live meeting captions on your G2 — BRING YOUR OWN SONIOX API KEY (console.soniox.com, pay-as-you-go). The glasses record the room, Soniox transcribes it in real time, and the original speech plus its translation scroll on the display, labelled by speaker. Afterwards, review the transcript on the phone, name the speakers, export the record (Word on iPhone, HTML on Android) or the audio, or run a post-meeting refine.
+
+REQUIREMENTS
+1. No key, no captions: the app then only records audio. Soniox usage is billed to your account; the developer runs no server.
+2. Audio is streamed to Soniox while captions are on. Check your organisation's rules and tell participants they are being recorded.
+
+HOW IT WORKS
+- Glasses: long-press = start / pause / resume; menu = switch mic, stop.
+- Any spoken language is recognised; pick a translation target (60 languages) or keep the original only.
+- Recordings (~7 MB/hour) and transcripts stay in the Even App; export after each meeting.
+
+ANDROID
+The Even App on Android cannot save files by itself. To save exported records and audio to your phone, install the free companion app Meeting Notes Saver and open it once:
+https://github.com/lim0513/even-g2-meeting-notes-saver/releases
+Without it, "Export record" copies the text instead.
+
+Interface in 中文, 日本語, English and 한국어 (beta).
+Free and open source. Support: https://ko-fi.com/lim0513

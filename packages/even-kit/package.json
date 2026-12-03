@@ -1,0 +1,27 @@
+{
+  "name": "even-kit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "四个工程共用的 SDK 之上那一层：存储超时、建页回退、事件信封、PCM 工具、Soniox 实时会话、语言表、按像素折行。源码直接以 .ts 发布，由各工程的 vite 内联",
+  "type": "module",
+  "exports": {
+    "./kv": "./src/kv.ts",
+    "./page": "./src/page.ts",
+    "./events": "./src/events.ts",
+    "./pcm": "./src/pcm.ts",
+    "./soniox": "./src/soniox.ts",
+    "./languages": "./src/languages.ts",
+    "./battery": "./src/battery.ts",
+    "./image": "./src/image.ts",
+    "./wrap": "./src/wrap.ts"
+  },
+  "peerDependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.16"
+  },
+  "dependencies": {
+    "@evenrealities/pretext": "^0.1.4"
+  },
+  "scripts": {
+    "test": "node test/wrap.test.ts"
+  }
+}

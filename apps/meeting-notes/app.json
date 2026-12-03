@@ -1,0 +1,47 @@
+{
+  "package_id": "tech.limeng.meetingnotes",
+  "edition": "202601",
+  "name": "会议记录",
+  "version": "0.4.18",
+  "min_app_version": "2.2.10",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "Records the meeting through the glasses microphones. Audio is stored on your phone inside the Even App; it is sent to Soniox only if you enter your own API key for live captions."
+    },
+    {
+      "name": "phone-microphone",
+      "desc": "Alternative to the glasses microphones for larger rooms: put the phone on the table to pick up everyone evenly."
+    },
+    {
+      "name": "network",
+      "desc": "Streams meeting audio to Soniox (stt-rt.soniox.com or your key's region) for captions and uploads recordings to api.soniox.com for the refine, with your own Soniox key. Optional: with a Claude or OpenAI key, a tap sends recent text (no audio) to api.anthropic.com / api.openai.com for key facts.",
+      "whitelist": [
+        "https://api.soniox.com",
+        "https://api.eu.soniox.com",
+        "https://api.jp.soniox.com",
+        "https://api.in.soniox.com",
+        "wss://stt-rt.soniox.com",
+        "wss://stt-rt.eu.soniox.com",
+        "wss://stt-rt.jp.soniox.com",
+        "wss://stt-rt.in.soniox.com",
+        "https://stt-rt.soniox.com",
+        "https://stt-rt.eu.soniox.com",
+        "https://stt-rt.jp.soniox.com",
+        "https://stt-rt.in.soniox.com",
+        "https://api.anthropic.com",
+        "https://api.openai.com",
+        "http://127.0.0.1:47126"
+      ]
+    }
+  ],
+  "supported_languages": [
+    "zh",
+    "ja",
+    "en",
+    "ko"
+  ],
+  "tagline": "Live captions + recording. Needs your Soniox key"
+}

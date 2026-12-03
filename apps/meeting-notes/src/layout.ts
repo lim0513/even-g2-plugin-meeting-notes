@@ -32,7 +32,6 @@ export const CONTENT_BLOCKS: ContentBlock[] = ['header', 'src', 'dst', 'mic']
 /** textColor 0–4 */
 export const DIM = 1
 export const MID = 2
-export const WARN = 3
 export const BRIGHT = 4
 
 /** 容器内部行距（实测，见根 CLAUDE.md） */

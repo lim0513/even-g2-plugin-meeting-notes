@@ -17,7 +17,8 @@ export type ShareResult =
 
 type Nav = Navigator & { canShare?: (d: ShareData) => boolean }
 export const isAndroid = () => /Android/i.test(navigator.userAgent)
-const devExport = () => !!(import.meta.env.DEV && import.meta.env.VITE_DEV_EXPORT)
+// 用的地方都要先写 import.meta.env.DEV &&：守卫藏在函数里的话打包器摇不掉后面那一段（0.4.18 的产物里就带着 /__export 那段）
+const devExport = () => !!import.meta.env.VITE_DEV_EXPORT
 
 function canShareFile(file: File): boolean {
   const nav = navigator as Nav
@@ -34,7 +35,7 @@ let shareBusy = false
  */
 export async function shareOrDownload(file: File, title: string, alt?: File): Promise<ShareResult> {
   // 开发期写到电脑的口子默认关着（VITE_DEV_EXPORT=1 才开），平时让模拟器走真正的分享路径
-  if (devExport()) {
+  if (import.meta.env.DEV && devExport()) {
     try {
       const r = await fetch(`/__export?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file })
       if (r.ok) {
@@ -102,10 +103,10 @@ async function shareChain(files: File[], title: string, fresh: boolean): Promise
  *   - <a download> + Blob 点了不报错、什么都不存（0.4.12 提示「已开始下载」，手机里哪儿都找不到）；
  *   - showSaveFilePicker 接口在，但宿主不让对话框弹出来，立刻 AbortError（0.4.15～0.4.16 试过，「保存」按钮白点一下，0.4.17 去掉）；
  *   - SDK 的 bridge 没有存文件／分享的方法。
- * 剪贴板可用。所以 Android 上别假装下载成功：记录改为复制文字，音频和照片直接说导不出。
+ * 剪贴板可用。所以 Android 上别假装下载成功：文件交给伴侣 App 存（companion.ts）；它不在时记录改为复制文字，音频和照片提示去装它。
  */
 export function cannotSaveFiles(): boolean {
-  if (devExport() || !isAndroid()) return false
+  if ((import.meta.env.DEV && devExport()) || !isAndroid()) return false
   return !canShareFile(new File(['x'], 'x.txt', { type: 'text/plain' }))
 }
 

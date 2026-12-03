@@ -7,7 +7,10 @@ REQUIREMENTS
 HOW IT WORKS
 - Glasses: long-press = start / pause / resume; menu = switch mic, stop.
 - Any spoken language is recognised; pick a translation target (60 languages) or keep the original only.
+- Photo button on the phone while recording: a whiteboard or slide is saved into the meeting record.
+- Optional key facts: with your own Claude or OpenAI key, tap the glasses to get the numbers, dates, names, decisions and action items from the last ten minutes.
 - Recordings (~7 MB/hour) and transcripts stay in the Even App; export after each meeting.
+- For summaries, give the exported record to the AI tool you already use.
 
 ANDROID
 The Even App on Android cannot save files by itself. To save exported records and audio to your phone, install the free companion app Meeting Notes Saver and open it once:
@@ -15,4 +18,5 @@ https://github.com/lim0513/even-g2-meeting-notes-saver/releases
 Without it, "Export record" copies the text instead.
 
 Interface in 中文, 日本語, English and 한국어 (beta).
-Free and open source. Support: https://ko-fi.com/lim0513
+Free and open source: https://github.com/lim0513/even-g2-plugin-meeting-notes
+Support: https://ko-fi.com/lim0513

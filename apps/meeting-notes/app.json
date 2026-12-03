@@ -2,7 +2,7 @@
   "package_id": "tech.limeng.meetingnotes",
   "edition": "202601",
   "name": "会议记录",
-  "version": "0.4.18",
+  "version": "0.4.20",
   "min_app_version": "2.2.10",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
@@ -17,7 +17,7 @@
     },
     {
       "name": "network",
-      "desc": "Streams meeting audio to Soniox (stt-rt.soniox.com or your key's region) for captions and uploads recordings to api.soniox.com for the refine, with your own Soniox key. Optional: with a Claude or OpenAI key, a tap sends recent text (no audio) to api.anthropic.com / api.openai.com for key facts.",
+      "desc": "Sends meeting audio to Soniox for captions and the refine, with your own Soniox key. Optional: with a Claude or OpenAI key, a tap sends recent text (no audio) to api.anthropic.com / api.openai.com. Android: 127.0.0.1:47126 is the Meeting Notes Saver app on this phone; it saves the files you export.",
       "whitelist": [
         "https://api.soniox.com",
         "https://api.eu.soniox.com",

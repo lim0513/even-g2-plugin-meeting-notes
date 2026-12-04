@@ -22,8 +22,10 @@ export type Settings = {
   mic: 'phone' | 'glasses'
   /** 眼镜上是否显示原文（原始语言，Soniox 自动识别） */
   showSrc: boolean
-  /** 眼镜上是否显示「人物N：」 */
+  /** 眼镜字幕上是否显示「人物N：」。只管眼镜：手机页面、记录、导出一直带（0.4.21 起；之前连那几处一起关） */
   speakerLabels: boolean
+  /** 眼镜上少显示几行：原文 1 行 + 译文 3 行、紧跟顶栏（面对面说话时不挡对方的脸）。默认关＝全屏 3 + 6 行 */
+  compact: boolean
   /**
    * 只录音：开会时不连 Soniox 实时接口（省用量），会后在记录画面点「精修」或「翻译」再出文字。
    * 开始录音时勾选，记住上次的选择；眼镜长按开始也按它来
@@ -57,6 +59,7 @@ export const DEFAULTS: Settings = {
   mic: 'glasses',
   showSrc: true,
   speakerLabels: true,
+  compact: false,
   recordOnly: false,
   terms: '',
   translationTerms: '',

@@ -56,7 +56,10 @@ export class Transcript {
   readonly utterances: Utterance[] = []
   /** 译文目标语言；translation_status=none 且 language 等于它的 token 直接当译文用。设置里可改 */
   target: string
-  /** 是否显示「人物N：」 */
+  /**
+   * 眼镜字幕（srcText / dstText）每段开头带不带「人物N：」。**只管眼镜**：手机页面、记录、导出、
+   * 发给 AI 的摘录都走 label()，一直带（0.4.21 以前这个开关把那几处也一起关了）
+   */
   showLabels = true
   /**
    * 说话人键 → 显示序号。键可能带段号（"2.1" = 第 2 个会话里的 speaker 1，
@@ -68,7 +71,6 @@ export class Transcript {
   names: Record<string, string> = {}
 
   label(speaker: string): string {
-    if (!this.showLabels) return ''
     const named = this.names[speaker]
     if (named) return named
     let n = this.speakerNo.get(speaker)
@@ -76,9 +78,10 @@ export class Transcript {
     return person(n)
   }
 
+  /** 眼镜字幕的段首。关着也照样过一遍 label()：编号按首次出现的顺序给，不能因为眼镜上不显示就乱掉 */
   private prefix(speaker: string): string {
     const l = this.label(speaker)
-    return l ? l + t('person.sep') : ''
+    return this.showLabels ? l + t('person.sep') : ''
   }
 
   constructor(target = 'zh') {

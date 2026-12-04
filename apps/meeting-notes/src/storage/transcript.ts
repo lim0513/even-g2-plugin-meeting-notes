@@ -47,10 +47,9 @@ export async function loadTranscript(store: Meetings, meetingId: string): Promis
 }
 
 /** 按首次出现顺序编号、用户起过名的用名字 —— 和 Transcript.label 同一规则，给回看/导出用 */
-export function labeler(names: Record<string, string>, showLabels = true): (sp: string) => string {
+export function labeler(names: Record<string, string>): (sp: string) => string {
   const no = new Map<string, number>()
   return (sp) => {
-    if (!showLabels) return ''
     if (names[sp]) return names[sp]
     let n = no.get(sp)
     if (n === undefined) { n = no.size + 1; no.set(sp, n) }

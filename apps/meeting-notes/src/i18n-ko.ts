@@ -53,7 +53,9 @@ export const KO: Record<string, string> = {
   'showSrc': '원문 표시',
   'showSrc.dim': '(말한 그대로. 끄면 번역만)',
   'speakerLabels': '화자 표시',
-  'speakerLabels.dim': '(화자 1 / 화자 2 …)',
+  'speakerLabels.dim': '(화자 1: … 안경에만 적용. 기록과 내보내기에는 항상 표시)',
+  'compact': '자막 줄 수 줄이기',
+  'compact.dim': '(원문 1줄 + 번역 3줄을 화면 위쪽에 표시. 끄면 3 + 6줄)',
   'storage.hint': '녹음(압축 후 시간당 약 7MB)과 기록은 Even 앱 안에 저장되며 이 플러그인만 읽을 수 있습니다. 플러그인을 삭제하면 함께 지워지므로 회의가 끝날 때마다 내보내 주세요.',
 
   // ── 开始前 ──

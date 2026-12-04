@@ -31,7 +31,7 @@ On the glasses:
 | Tap | Key facts from the AI (only with a Claude or OpenAI key set); tap again to close |
 | Menu | Switch microphone, stop the meeting |
 
-The display shows three lines of the original and six lines of translation. The header shows the recording state (`■ REC`, `|| Paused`) and the glasses battery.
+The display shows three lines of the original and six lines of translation. With "Fewer caption lines" on in the settings it shows one line of the original and three of translation at the top of the display, which leaves the rest clear when you talk to someone face to face. "Label speakers" turns the "Speaker 1:" prefix on the glasses on or off; the phone page, the record and the exports always keep the speakers. The header shows the recording state (`■ REC`, `|| Paused`) and the glasses battery.
 
 On the phone (the plugin page inside the Even App) you start a meeting, optionally with a title and context for recognition: rare names and terms, fixed translations, and background text. During the meeting the page shows the transcript as it grows. Afterwards each meeting has its transcript, the audio player, and the buttons "Export record", "Export audio", "Copy text" and "Refine".
 

@@ -170,6 +170,7 @@ export function mountUi(settings: Settings, h: UiHandlers) {
         </div>
         ${check('showSrc', settings.showSrc, t('showSrc'), t('showSrc.dim'))}
         ${check('speakerLabels', settings.speakerLabels, t('speakerLabels'), t('speakerLabels.dim'))}
+        ${check('compact', settings.compact, t('compact'), t('compact.dim'))}
         <div class="field" style="margin-top:8px">
           <label for="lang">${t('lang')}</label>
           <select id="lang"><option value="auto"${sel('auto', settings.lang)}>${t('lang.auto')}</option>${LANGS.map((l) => `<option value="${l}"${sel(l, settings.lang)}>${LANG_NAMES[l]}</option>`).join('')}</select>
@@ -436,6 +437,7 @@ export function mountUi(settings: Settings, h: UiHandlers) {
       mic: $<HTMLSelectElement>('mic').value === 'glasses' ? 'glasses' : 'phone',
       showSrc: $<HTMLInputElement>('showSrc').checked,
       speakerLabels: $<HTMLInputElement>('speakerLabels').checked,
+      compact: $<HTMLInputElement>('compact').checked,
       recordOnly: $<HTMLInputElement>('recOnly').checked,
       // 这个开关只在 Android 上画出来
       aiProvider: (() => { const v = $<HTMLSelectElement>('aiProvider').value; return isProvider(v) ? v : 'anthropic' })(),

@@ -74,7 +74,9 @@ const D: Record<string, Row> = {
   'showSrc': { zh: '显示原文', ja: '原文を表示', en: 'Show original' },
   'showSrc.dim': { zh: '（说什么语言显示什么；关掉则只显示译文）', ja: '（話された言語のまま。オフなら訳文だけ）', en: '(as spoken; off = translation only)' },
   'speakerLabels': { zh: '标出说话人', ja: '話者を表示', en: 'Label speakers' },
-  'speakerLabels.dim': { zh: '（人物1 / 人物2 …）', ja: '（話者1 / 話者2 …）', en: '(Speaker 1 / Speaker 2 …)' },
+  'speakerLabels.dim': { zh: '（人物1：… 只管眼镜；记录和导出里一直有）', ja: '（話者1：… グラスだけの設定。記録とエクスポートには常に付きます）', en: '(Speaker 1: … glasses only; records and exports always have them)' },
+  'compact': { zh: '少显示几行', ja: '字幕の行数を減らす', en: 'Fewer caption lines' },
+  'compact.dim': { zh: '（原文 1 行 + 译文 3 行，靠屏幕上边；关掉是 3 + 6 行）', ja: '（原文1行＋訳文3行を画面の上側に表示。オフは3＋6行）', en: '(1 original + 3 translation lines at the top; off = 3 + 6)' },
   'storage.hint': {
     zh: '录音（压缩后约 7 MB/小时）和文字记录存在 Even App 里，只有本插件能读；卸载会一起删，请会后及时导出。',
     ja: '録音（圧縮後 約 7 MB/時）と文字記録は Even App 内に保存され、このアプリだけが読めます。アンインストールで一緒に消えるので、会議後は早めにエクスポートしてください。',

@@ -16,7 +16,7 @@ import {
   type EvenAppBridge,
 } from '@evenrealities/even_hub_sdk'
 import {
-  C, BOX, CONTENT_BLOCKS, ROWS, DIM, MID, BRIGHT, lastLines, wrap,
+  C, boxes, CONTENT_BLOCKS, ROWS, ROWS_COMPACT, DIM, MID, BRIGHT, lastLines, wrap,
   type Block, type ContentBlock, type Screen,
 } from './layout.ts'
 import { Transcript } from './core/tokens.ts'
@@ -46,6 +46,8 @@ import { t, t as i18n, setLang, getLang, resolveLang } from './i18n.ts'
 
 // ── 模块顶层状态：**全部在 mount 之前声明**（根 CLAUDE.md：TDZ 坑踩过两次）──
 let showSrc = true
+/** 眼镜上现在建着的是不是精简布局（行数在建页时定死，换一套要整页重建） */
+let mountedCompact = false
 let notice = ''           // 异常/提示，接在 header 后面（没有底栏）
 /** 眼镜电量（真机才有，模拟器不发）；低到 20%／10% 各提醒一次，充上电复位 */
 let battery: Battery | null = null
@@ -79,8 +81,12 @@ if (import.meta.env.DEV) {
   if (q) setLang(resolveLang(q))
   // ?demo=1：当没有 Key 处理，跑 demo-feed 的假字幕（出商店截图用，不花 Soniox 的钱）
   if (new URLSearchParams(location.search).get('demo')) settings.apiKey = ''
-  // ?reconly=1：按「只录音」开（模拟器里点不到手机页的勾选框）
-  if (new URLSearchParams(location.search).get('reconly')) settings.recordOnly = true
+  // ?reconly=1：按「只录音」开（模拟器里点不到手机页的勾选框）；?reconly=0：存着的设置是只录音时关掉它
+  const ro = new URLSearchParams(location.search).get('reconly')
+  if (ro) settings.recordOnly = ro !== '0'
+  // ?compact=1：眼镜上用精简布局；?labels=0：眼镜字幕不带「人物N：」（同上，省得去手机页点）
+  if (new URLSearchParams(location.search).get('compact')) settings.compact = true
+  if (new URLSearchParams(location.search).get('labels') === '0') settings.speakerLabels = false
   console.log(`[i18n] navigator=${navigator.language} search=${location.search} setting=${settings.lang} → ${getLang()}`)
 }
 // 开发期：.env.local 里 VITE_SONIOX_KEY=... 免得每次在模拟器里手输。vite build 时整段被摇掉
@@ -103,7 +109,7 @@ const store = new Meetings(new SdkStore(bridge))
 const recorder = new Recorder(bridge, store, () => { syncRecUi(); void render() })
 
 function container(block: Block, content: string, color: number, capture = 0) {
-  const b = BOX[block]
+  const b = boxes(mountedCompact ? ROWS_COMPACT : ROWS)[block]
   return new TextContainerProperty({
     xPosition: b.x, yPosition: b.y, width: b.w, height: b.h,
     borderWidth: 0, borderColor: 0, paddingLength: 0,
@@ -163,9 +169,9 @@ function recentExcerpt(): string {
   for (const u of transcript.utterances) {
     if (u.startMs !== undefined && u.startMs < since) continue
     const text = (u.src || u.dst).trim() + (u.nfSrc || '').trim()
-    if (text) lines.push(`[${transcript.label(u.speaker) || '?'}] ${text}`)
+    if (text) lines.push(`[${transcript.label(u.speaker)}] ${text}`)
   }
-  for (const p of transcript.pending) if (p.src.trim()) lines.push(`[${transcript.label(p.speaker) || '?'}] ${p.src.trim()}`)
+  for (const p of transcript.pending) if (p.src.trim()) lines.push(`[${transcript.label(p.speaker)}] ${p.src.trim()}`)
   return tailOf(lines.join('\n'), 3000)
 }
 function tailOf(text: string, max: number): string {
@@ -296,6 +302,14 @@ function aiOverlay(): Screen | null {
   }
 }
 
+/**
+ * 现在该不该用精简布局（原文 1 行 + 译文 3 行）。只在显示字幕的时候用：
+ * 要点一屏要 9 行，结束画面的标题和说明要两行，这两处照旧全屏。render() 里和 mountedCompact 对不上就重建
+ */
+function compactNow(): boolean {
+  return settings.compact && recorder.state !== 'idle' && !(ai && ai.scope === 'live')
+}
+
 /** 第一行右端：当前麦克风。全角方括号里是已验过的汉字 / ASCII */
 const micLabel = () => t(settings.mic === 'phone' ? 'mic.phone.short' : 'mic.glasses.short')
 
@@ -331,13 +345,14 @@ function screen(): Screen {
     s.dim.dst = DIM
     return s
   }
+  const rows = compactNow() ? ROWS_COMPACT : ROWS
   if (!settings.target) {
-    // 不翻译：原文直接用大块（6 行、最亮），上面空着
-    s.dst = lastLines(transcript.srcText(), ROWS.dst)
+    // 不翻译：原文直接用大块（全屏 6 行／精简 3 行、最亮），上面空着
+    s.dst = lastLines(transcript.srcText(), rows.dst)
     return s
   }
-  s.dst = lastLines(transcript.dstText(), ROWS.dst)
-  if (showSrc && settings.showSrc) s.src = lastLines(transcript.srcText(), ROWS.src)
+  s.dst = lastLines(transcript.dstText(), rows.dst)
+  if (showSrc && settings.showSrc) s.src = lastLines(transcript.srcText(), rows.src)
   return s
 }
 
@@ -354,7 +369,7 @@ async function render() {
   try {
     do {
       dirty = false
-      if (mounted && menuSignature(menuItems()) !== menuSig) { await mount(bridge); continue }
+      if (mounted && (menuSignature(menuItems()) !== menuSig || compactNow() !== mountedCompact)) { await mount(bridge); continue }
       const s = screen()
       for (const k of CONTENT_BLOCKS) {
         if (last[k] === s[k] && lastDim[k] === s.dim[k]) continue
@@ -372,8 +387,9 @@ async function render() {
 }
 
 let mounted = false
-/** 建页；已建过（换语言）就整页重建，把新语言的菜单带下去 */
+/** 建页；已建过（换语言、菜单变了、全屏／精简换了一套）就整页重建 */
 async function mount(b: EvenAppBridge) {
+  mountedCompact = compactNow()
   const s = screen()
   // 手势挂在专用的空白容器上（isEventCapture 全页只能有一个）：挂在有字的容器上，一滑字就被固件平移
   const objs = [...CONTENT_BLOCKS.map((k) => container(k, s[k], s.dim[k])), container('capture', '　', DIM, 1)]
@@ -455,7 +471,7 @@ async function openDetail(id: string) {
   try { t = await loadTranscript(store, id) } catch (e) { setNote(i18n('note.cannotRead', { e: (e as Error).message }), 'warn') }
   detail = { m, t }
   const photos = await store.photos(id).catch(() => [] as MeetingPhoto[])
-  showDetail(m, t.utterances, t.names, labeler(t.names, settings.speakerLabels), t.refined ? t.realtime : undefined, photos)
+  showDetail(m, t.utterances, t.names, labeler(t.names), t.refined ? t.realtime : undefined, photos)
 }
 
 /**
@@ -504,7 +520,7 @@ function rename(scope: 'live' | 'detail', speaker: string, name: string) {
   if (name) detail.t.names[speaker] = name
   else delete detail.t.names[speaker]
   const { m, t } = detail
-  showDetail(m, t.utterances, t.names, labeler(t.names, settings.speakerLabels), t.refined ? t.realtime : undefined)
+  showDetail(m, t.utterances, t.names, labeler(t.names), t.refined ? t.realtime : undefined)
   void saveTranscript(store, m.id, t.utterances, t.names, { refined: t.refined, realtime: t.realtime })
     .catch((e) => setNote(i18n('note.nameNotSaved', { e: (e as Error).message }), 'warn'))
 }
@@ -528,7 +544,6 @@ async function refine(id: string, targetOverride?: string) {
       onProgress: (p) => toast(t('refine.progress', { s: t('stage.' + p.stage) + (p.detail ? ' · ' + p.detail : '') })),
     })
     const tr = new Transcript(target)
-    tr.showLabels = settings.speakerLabels
     tr.feed({ tokens })
     const old = await loadTranscript(store, id)
     const realtime = old.refined ? old.realtime : old.utterances
@@ -829,7 +844,7 @@ const handlers: Parameters<typeof mountUi>[1] = {
       if (caption) p.caption = caption; else delete p.caption
       await store.putPhotos(id, list)
       if (livePhotosFor === id) { setLivePhotos(id, list); setTranscript(transcript) }
-      if (detail?.m.id === id) showDetail(detail.m, detail.t.utterances, detail.t.names, labeler(detail.t.names, settings.speakerLabels), detail.t.refined ? detail.t.realtime : undefined, list)
+      if (detail?.m.id === id) showDetail(detail.m, detail.t.utterances, detail.t.names, labeler(detail.t.names), detail.t.refined ? detail.t.realtime : undefined, list)
     })()
   },
   onRefine: (id) => { void refine(id) },
@@ -874,7 +889,7 @@ const handlers: Parameters<typeof mountUi>[1] = {
         try {
           const tr = await loadTranscript(store, id)
           const photos = await photosWithBytes(store, m)
-          const html = buildHtml(m, tr.utterances, labeler(tr.names, settings.speakerLabels), photos)
+          const html = buildHtml(m, tr.utterances, labeler(tr.names), photos)
           if (!(await saveToPhone(new Blob([html]), safeName(m, 'html')))) copyInstead(undefined, t('companion.missing'))
         } catch (e) { toast(t('export.fail', { e: (e as Error).message }), 'warn') }
       })()
@@ -886,7 +901,7 @@ const handlers: Parameters<typeof mountUi>[1] = {
       try {
         const tr = await loadTranscript(store, id)
         const photos = await photosWithBytes(store, m)
-        const label = labeler(tr.names, settings.speakerLabels)
+        const label = labeler(tr.names)
         // Android 的分享面板不收 docx，给 html（照片内嵌，浏览器和 Word 都能开）
         if (isAndroid()) reportExport(await shareHtml(safeName(m, 'html'), buildHtml(m, tr.utterances, label, photos), transcriptText(m, tr.utterances, labeler(tr.names))), copyInstead)
         else reportExport(await shareDocx(safeName(m, 'docx'), buildDocx(m, tr.utterances, label, photos)))
